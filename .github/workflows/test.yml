@@ -1,0 +1,38 @@
+name: Test and Lint
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    name: Lint and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "latest"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: uv sync --all-extras
+
+      - name: Lint with ruff
+        run: uv run ruff check converter/ webapp/ main.py
+
+      - name: Convert test diagram
+        run: uv run main.py tests/TestDiagram.drawio /tmp/ci_output.pptx
+
+      - name: Verify output
+        run: uv run tests/verify_output.py /tmp/ci_output.pptx
